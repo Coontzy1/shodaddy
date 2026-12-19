@@ -212,6 +212,10 @@ When a version is detected, only CVEs affecting that version range are reported 
 - **Subdomain enumeration** depends on what Shodan's DNS database has seen. It will miss subdomains not in Shodan's records.
 - **Free API plan** -- host lookups and DNS work, but SSL pivots and dork searches require credits (membership plan).
 
+## Inspiration
+
+Shodaddy was inspired by [smap](https://github.com/s0md3v/smap) and [Karma v2](https://github.com/Dheerajmadhukar/karma_v2), two excellent passive reconnaissance tools that showed what's possible with Shodan's API without touching the target.
+
 ## License
 
 MIT
