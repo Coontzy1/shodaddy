@@ -30,27 +30,42 @@ def _err(msg: str) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         prog="shodaddy",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         description="Passive reconnaissance via Shodan — zero packets to target",
+        epilog=(
+            "examples:\n"
+            "  shodaddy 1.2.3.4                        Single IP lookup (0 credits)\n"
+            "  shodaddy -d example.com -oA report       Domain enum + all outputs\n"
+            "  shodaddy -d example.com --quick           Subdomain + host lookup only (0 credits)\n"
+            "  shodaddy -d example.com --deep            Full dork sweep (TIER1 + TIER2)\n"
+            "  shodaddy -iL targets.txt -oH report.html  Targets from file, HTML report\n"
+            "  shodaddy 10.0.0.0/24 -oJ results.json    CIDR range, JSON output\n"
+        ),
     )
-    p.add_argument("targets", nargs="*", help="IPs, hostnames, or domains")
-    p.add_argument("-d", "--domain", help="Domain to enumerate subdomains for (via Shodan DNS)")
-    p.add_argument("-iL", "--input-list", help="File with targets, one per line (- for stdin)")
 
-    mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--quick", action="store_true", help="Host lookups only, 0 API credits")
-    mode.add_argument("--deep", action="store_true", help="Include tier-2 dorks (~40-60 credits)")
+    target = p.add_argument_group("targets")
+    target.add_argument("targets", nargs="*", help="IPs, hostnames, CIDRs, or domains")
+    target.add_argument("-d", "--domain", help="enumerate subdomains via Shodan DNS")
+    target.add_argument("-iL", "--input-list", help="read targets from file (- for stdin)")
 
-    p.add_argument("-oN", "--output-txt", metavar="FILE", help="nmap-style text output (- for stdout)")
-    p.add_argument("-oJ", "--output-json", metavar="FILE", help="JSON output (- for stdout)")
-    p.add_argument("-oH", "--output-html", metavar="FILE", help="HTML report")
-    p.add_argument("-oA", "--output-all", metavar="BASE", help="All formats (BASE.txt, BASE.json, BASE.html)")
+    mode = p.add_argument_group("scan mode")
+    mode_ex = mode.add_mutually_exclusive_group()
+    mode_ex.add_argument("--quick", action="store_true", help="host lookups only, 0 credits")
+    mode_ex.add_argument("--deep", action="store_true", help="include TIER2 dorks (29 total queries)")
 
-    p.add_argument("-k", "--api-key", help="Shodan API key")
-    p.add_argument("--concurrency", type=int, default=3, help="Worker threads (default: 3)")
-    p.add_argument("--budget", type=int, default=None, help="Max API credits to spend")
-    p.add_argument("--no-dorks", action="store_true", help="Skip dork searches")
-    p.add_argument("-q", "--quiet", action="store_true", help="Suppress progress output")
-    p.add_argument("--version", action="version", version=f"shodaddy {__version__}")
+    output = p.add_argument_group("output")
+    output.add_argument("-oN", "--output-txt", metavar="FILE", help="text report (- for stdout)")
+    output.add_argument("-oJ", "--output-json", metavar="FILE", help="JSON output (- for stdout)")
+    output.add_argument("-oH", "--output-html", metavar="FILE", help="HTML report")
+    output.add_argument("-oA", "--output-all", metavar="BASE", help="all formats: BASE.txt/.json/.html")
+
+    tuning = p.add_argument_group("tuning")
+    tuning.add_argument("-k", "--api-key", help="Shodan API key (or set SHODAN_API_KEY env)")
+    tuning.add_argument("--concurrency", type=int, default=3, metavar="N", help="worker threads (default: 3)")
+    tuning.add_argument("--budget", type=int, default=None, metavar="N", help="max credits to spend on dorks")
+    tuning.add_argument("--no-dorks", action="store_true", help="skip dork searches entirely")
+    tuning.add_argument("-q", "--quiet", action="store_true", help="suppress progress output")
+    tuning.add_argument("--version", action="version", version=f"shodaddy {__version__}")
 
     return p.parse_args(argv)
 
