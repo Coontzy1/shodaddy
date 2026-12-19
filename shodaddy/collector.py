@@ -329,7 +329,8 @@ def run_ssl_pivots(
         except shodan.APIError as e:
             _err(f"    {cyan(name)}: {red('error')} — {red(str(e))}")
 
-    _err(f"    SSL pivots found {byellow(str(len(new_ips)))} new IP(s) ({yellow(str(credits))} credit(s) used)")
+    cred_word = "credit" if credits == 1 else "credits"
+    _err(f"    SSL pivots found {byellow(str(len(new_ips)))} new IPs ({yellow(str(credits))} {cred_word} used)")
     return new_ips, credits
 
 
@@ -383,5 +384,7 @@ def run_dorks(
         except shodan.APIError as e:
             _err(f"    {cyan(category)}: {red('error')} — {red(str(e))}")
 
-    _err(f"    Dorks complete: {byellow(str(len(hits)))} categor(ies) with hits ({yellow(str(credits))} credit(s) used)")
+    cat_word = "category" if len(hits) == 1 else "categories"
+    cred_word = "credit" if credits == 1 else "credits"
+    _err(f"    Dorks complete: {byellow(str(len(hits)))} {cat_word} with hits ({yellow(str(credits))} {cred_word} used)")
     return hits, credits
