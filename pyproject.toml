@@ -1,0 +1,17 @@
+[project]
+name = "shodaddy"
+version = "0.2.0"
+description = "Passive reconnaissance via Shodan API"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "shodaddy"}]
+dependencies = [
+    "shodan>=1.31.0",
+]
+
+[project.scripts]
+shodaddy = "shodaddy.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
