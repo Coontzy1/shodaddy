@@ -4,7 +4,11 @@ version = "0.2.0"
 description = "Passive reconnaissance via Shodan API"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "shodaddy"}]
+authors = [
+    {name = "Austin Coontz"},
+    {name = "Claude"},
+    {name = "Codex"},
+]
 dependencies = [
     "shodan>=1.31.0",
 ]
