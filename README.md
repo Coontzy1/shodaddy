@@ -180,29 +180,6 @@ A free Shodan API key works for host lookups, subdomain enumeration, and hostnam
 | Default pages | Detects nginx, Apache, IIS, and OpenResty default/welcome pages |
 | Expired SSL certs | Flags expired certificates (suppressed on CDN) |
 
-### CVE Coverage
-
-Products with version-aware CVE matching:
-
-| Product | CVEs | Notable |
-|---------|------|---------|
-| OpenSSH | 4 | CVE-2024-6387 (regreSSHion) |
-| nginx | 5 | CVE-2023-44487 (HTTP/2 Rapid Reset) |
-| Apache httpd | 5 | CVE-2024-38476 (SSRF), CVE-2023-25690 (smuggling) |
-| Jenkins | 3 | CVE-2024-23897 (pre-auth file read) |
-| GoAnywhere MFT | 2 | CVE-2023-0669 (pre-auth RCE) |
-| GitLab | 3 | CVE-2023-7028 (account takeover) |
-| Confluence | 3 | CVE-2023-22515 (admin create) |
-| Exchange | 3 | CVE-2024-21410 (NTLM relay) |
-| RDP | 2 | CVE-2019-0708 (BlueKeep) |
-| Elasticsearch | 3 | CVE-2023-46674 (SSRF) |
-| Redis | 2 | CVE-2024-31449 (RCE) |
-| Vault | 3 | CVE-2024-2048 (auth bypass) |
-| Tomcat | 3 | CVE-2024-50379 (RCE) |
-| Grafana, Jira, MongoDB, MySQL, PostgreSQL, Kubernetes, WordPress, SonarQube, Nextcloud, IIS | 2-3 each | |
-
-When a version is detected, only CVEs affecting that version range are reported (marked "confirmed"). When no version is available, all CVEs for the product are listed (marked "possible").
-
 ## Limitations
 
 - **100% passive** -- no active probing means no screenshots, no tech stack fingerprinting beyond Shodan banners, no HTTP probe to verify findings.
