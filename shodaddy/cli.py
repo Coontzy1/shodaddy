@@ -36,7 +36,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "examples:\n"
             "  shodaddy 1.2.3.4                        Single IP lookup (0 credits)\n"
             "  shodaddy -d example.com -oA report       Domain enum + all outputs\n"
-            "  shodaddy -d example.com --quick           Subdomain + host lookup only (0 credits)\n"
+            "  shodaddy -d example.com --quick           Subdomain + host lookup only\n"
             "  shodaddy -d example.com --deep            Full dork sweep (TIER1 + TIER2)\n"
             "  shodaddy -iL targets.txt -oH report.html  Targets from file, HTML report\n"
             "  shodaddy 10.0.0.0/24 -oJ results.json    CIDR range, JSON output\n"
@@ -50,7 +50,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     mode = p.add_argument_group("scan mode")
     mode_ex = mode.add_mutually_exclusive_group()
-    mode_ex.add_argument("--quick", action="store_true", help="host lookups only, 0 credits")
+    mode_ex.add_argument("--quick", action="store_true", help="host lookups only, skip SSL pivots and dorks")
     mode_ex.add_argument("--deep", action="store_true", help="include TIER2 dorks (29 total queries)")
 
     output = p.add_argument_group("output")

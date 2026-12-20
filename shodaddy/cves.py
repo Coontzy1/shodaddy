@@ -29,7 +29,8 @@ def _ver_in(version: str, low: str | None, high: str) -> bool:
 
 
 def _ver_valid(v: str) -> bool:
-    return any(c.isdigit() for c in v)
+    v = v.lstrip("vV")
+    return bool(v) and v[0].isdigit()
 
 
 CVE_DATABASE: dict[str, list[dict]] = {
