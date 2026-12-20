@@ -28,6 +28,10 @@ def _ver_in(version: str, low: str | None, high: str) -> bool:
     return _ver_le(version, high)
 
 
+def _ver_valid(v: str) -> bool:
+    return any(c.isdigit() for c in v)
+
+
 CVE_DATABASE: dict[str, list[dict]] = {
     "nginx": [
         {
@@ -563,7 +567,7 @@ def lookup_cves(product: str, version: str | None) -> list[dict]:
     for entry in CVE_DATABASE[key]:
         match_type = "possible"
         checker = entry["affected"]
-        if version and checker is not None:
+        if version and _ver_valid(version) and checker is not None:
             try:
                 if checker(version):
                     match_type = "confirmed"

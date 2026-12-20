@@ -259,7 +259,8 @@ def _main(argv: list[str] | None = None) -> None:
 
         _row("Hosts", str(len(result.hosts)), "Unique Ports", str(len(result.port_map)))
         _row("Services", str(total_svc), "Findings", str(len(result.findings)))
-        _row("Credits", f"{credits_used} used", "Remaining", str(result.credits_remaining))
+        rem = str(result.credits_remaining) if result.credits_remaining is not None else "?"
+        _row("Credits", f"{credits_used} used", "Remaining", rem)
         _row("Duration", f"{elapsed:.1f}s", "Mode", result.mode)
         if n_cve:
             cve_str = f"{n_cve} CVE" + ("s" if n_cve != 1 else "") + " mapped"

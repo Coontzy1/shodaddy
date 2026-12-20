@@ -103,17 +103,22 @@ def resolve_targets(api: shodan.Shodan, targets: list[str]) -> list[str]:
         hostnames.append(t)
 
     if hostnames:
-        _err(f"{bcyan('[*]')} Resolving {byellow(str(len(hostnames)))} hostname(s) via Shodan DNS...")
-        try:
-            resolved = api.dns.resolve(hostnames)
-            for entry in resolved:
-                ip = entry.get("ip")
-                hostname = entry.get("hostname", "")
-                if ip:
-                    _err(f"    {dim(hostname)} -> {green(ip)}")
-                    ips.append(ip)
-        except shodan.APIError as e:
-            _err(f"{red('[!]')} DNS resolve error: {red(str(e))} — skipping {len(hostnames)} hostname(s)")
+        _err(f"{bcyan('[*]')} Resolving {byellow(str(len(hostnames)))} hostname(s) via DNS...")
+        import socket
+        for hostname in hostnames:
+            try:
+                results = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+                seen_ips: set[str] = set()
+                for _, _, _, _, addr in results:
+                    ip = addr[0]
+                    if ip not in seen_ips:
+                        seen_ips.add(ip)
+                        ips.append(ip)
+                        _err(f"    {dim(hostname)} -> {green(ip)}")
+                if not seen_ips:
+                    _err(f"    {dim(hostname)} -> {dim('no result')}")
+            except socket.gaierror:
+                _err(f"    {dim(hostname)} -> {red('resolve failed')}")
 
     seen: set[str] = set()
     unique: list[str] = []
@@ -125,36 +130,46 @@ def resolve_targets(api: shodan.Shodan, targets: list[str]) -> list[str]:
 
 
 def collect_dns(api: shodan.Shodan, domain: str) -> tuple[DnsInfo, list[Subdomain]]:
-    try:
-        info = api.dns.domain_info(domain, history=False)
-    except shodan.APIError as e:
-        _err(f"{red('[!]')} DNS enumeration error: {red(str(e))}")
-        return DnsInfo(), []
-
     dns = DnsInfo()
     subs: list[Subdomain] = []
+    page = 1
 
-    for record in info.get("data", []):
-        rtype = record.get("type", "")
-        value = record.get("value", "")
-        subdomain = record.get("subdomain", "")
-        fqdn = f"{subdomain}.{domain}" if subdomain else domain
+    while True:
+        try:
+            info = _shodan_retry(api.dns.domain_info, domain, history=False, page=page)
+        except shodan.APIError as e:
+            _err(f"{red('[!]')} DNS enumeration error: {red(str(e))}")
+            break
 
-        if rtype == "NS":
-            dns.ns.append(value)
-        elif rtype == "MX":
-            dns.mx.append(value)
-        elif rtype == "TXT":
-            dns.txt.append(value)
+        for record in info.get("data", []):
+            rtype = record.get("type", "")
+            value = record.get("value", "")
+            subdomain = record.get("subdomain", "")
+            fqdn = f"{subdomain}.{domain}" if subdomain else domain
 
-        subs.append(Subdomain(
-            name=subdomain or "@",
-            fqdn=fqdn,
-            record_type=rtype,
-            value=value,
-        ))
+            if rtype == "NS":
+                dns.ns.append(value)
+            elif rtype == "MX":
+                dns.mx.append(value)
+            elif rtype == "TXT":
+                dns.txt.append(value)
 
-    _err(f"    Found {byellow(str(len(info.get('subdomains', []))))} subdomain(s), {byellow(str(len(subs)))} record(s)")
+            subs.append(Subdomain(
+                name=subdomain or "@",
+                fqdn=fqdn,
+                record_type=rtype,
+                value=value,
+            ))
+
+        if page == 1:
+            _err(f"    Found {byellow(str(len(info.get('subdomains', []))))} subdomain(s)")
+
+        if not info.get("more", False):
+            break
+        page += 1
+        _err(f"    Fetching page {page}...")
+
+    _err(f"    {byellow(str(len(subs)))} total DNS records")
     return dns, subs
 
 
@@ -282,11 +297,15 @@ def collect_hosts(
                 n = counter["n"]
             _err(f"    {dim(f'[{n}/{total}]')} {green(ip)} — {byellow(str(len(host.ports)))} port(s)")
             return ip, host
-        except shodan.APIError:
+        except shodan.APIError as e:
             with counter_lock:
                 counter["n"] += 1
                 n = counter["n"]
-            _err(f"    {dim(f'[{n}/{total}]')} {green(ip)} — {dim('no data')}")
+            msg = str(e)
+            if "no information" in msg.lower():
+                _err(f"    {dim(f'[{n}/{total}]')} {green(ip)} — {dim('no data')}")
+            else:
+                _err(f"    {dim(f'[{n}/{total}]')} {green(ip)} — {red(msg)}")
             return ip, None
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:

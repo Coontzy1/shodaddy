@@ -14,7 +14,7 @@ class ScanResult:
     subdomains: list[Subdomain] = field(default_factory=list)
     dns: DnsInfo | None = None
     credits_used: int = 0
-    credits_remaining: int = 0
+    credits_remaining: int | None = None
     mode: str = "default"
 
 

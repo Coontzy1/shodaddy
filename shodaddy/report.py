@@ -81,7 +81,8 @@ def generate_txt(result: ScanResult, color: bool = False) -> str:
         lines.append(f"{_c(C.dim, 'Domain:')}     {_c(C.cyan, result.domain)}")
     if result.targets:
         lines.append(f"{_c(C.dim, 'Targets:')}    {len(result.targets)}")
-    lines.append(f"{_c(C.dim, 'Credits:')}    {_c(C.yellow, str(result.credits_used))} used {_c(C.dim, '/')} {_c(C.yellow, str(result.credits_remaining))} remaining")
+    rem = str(result.credits_remaining) if result.credits_remaining is not None else "?"
+    lines.append(f"{_c(C.dim, 'Credits:')}    {_c(C.yellow, str(result.credits_used))} used {_c(C.dim, '/')} {_c(C.yellow, rem)} remaining")
     lines.append("")
 
     # --- PORTS SEEN ---
@@ -518,7 +519,7 @@ details.host-details>summary:hover{{background:var(--surface)}}
   <h1>SHODADDY &mdash; {_E(title)}</h1>
   <span class="meta">Passive Recon &mdash; {_E(result.scan_date)}</span>
   <span class="badge">100% Passive</span>
-  <span class="meta" style="margin-left:auto">Mode: {_E(result.mode)} &middot; Credits: {result.credits_used} used / {result.credits_remaining} remaining</span>
+  <span class="meta" style="margin-left:auto">Mode: {_E(result.mode)} &middot; Credits: {result.credits_used} used / {result.credits_remaining if result.credits_remaining is not None else '?'} remaining</span>
 </header>
 
 <div class="stats">
