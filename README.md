@@ -99,7 +99,7 @@ shodaddy -d example.com -oA report -q
 |------|-------------|
 | `-d DOMAIN` | Enumerate subdomains via Shodan DNS |
 | `-iL FILE` | Read targets from file (- for stdin) |
-| `--quick` | Host lookups only, skip SSL pivots and dorks |
+| `--quick` | Host lookups only, no SSL pivots or dorks (0 credits) |
 | `--deep` | Include TIER2 dorks (29 total queries) |
 | `-oN FILE` | Text output (- for stdout) |
 | `-oJ FILE` | JSON output (- for stdout) |
@@ -121,6 +121,7 @@ Understanding exactly what costs Shodan API credits and what doesn't.
 | Shodan API Call | Used By | Notes |
 |-----------------|---------|-------|
 | `api.host(ip)` | Host lookups | Returns ports, banners, certs, ASN for a single IP. Free on all plans |
+| `api.dns.domain_info()` | Subdomain enumeration | Returns DNS records and subdomains Shodan has observed. Free on all plans |
 | `socket.getaddrinfo()` | Hostname resolution | Resolves hostnames to IPs via system DNS. No Shodan API call |
 | `api.count(query)` | Dork pre-check | Returns how many results a search would have, without returning them. Used to skip 0-hit dorks before spending a credit on `api.search()` |
 | `api.info()` | Credit balance check | Returns account info and remaining query credits |
@@ -129,7 +130,6 @@ Understanding exactly what costs Shodan API credits and what doesn't.
 
 | Shodan API Call | Used By | Notes |
 |-----------------|---------|-------|
-| `api.dns.domain_info()` | Subdomain enumeration | 1 credit per page of results. Most domains fit in 1 page; large domains may use more |
 | `api.search(query)` | SSL pivots | 3 queries: `ssl:"domain"`, `ssl.cert.subject.cn:"domain"`, `ssl.cert.subject.cn:"*.domain"`. Each costs 1 credit |
 | `api.search(query)` | Dork searches | Only called when `api.count()` returns >0 hits (skips dead dorks for free). 1 credit per dork category with results |
 
@@ -137,27 +137,27 @@ Understanding exactly what costs Shodan API credits and what doesn't.
 
 | Mode | Command | Max Credits | Typical Credits |
 |------|---------|-------------|-----------------|
-| **Quick** | `shodaddy -d example.com --quick` | ~1 | 1 (domain lookup only) |
-| **Default** | `shodaddy -d example.com` | ~18 | 5-10 (most dorks return 0 and get skipped free) |
-| **Deep** | `shodaddy -d example.com --deep` | ~33 | 8-15 |
+| **Quick** | `shodaddy -d example.com --quick` | **0** | **0** |
+| **Default** | `shodaddy -d example.com` | ~17 | 5-10 (most dorks return 0 and get skipped free) |
+| **Deep** | `shodaddy -d example.com --deep` | ~32 | 8-15 |
 | **IP only** | `shodaddy 1.2.3.4` | **0** | **0** |
-| **No dorks** | `shodaddy -d example.com --no-dorks` | ~4 | 1-4 (domain lookup + SSL pivots) |
+| **No dorks** | `shodaddy -d example.com --no-dorks` | ~3 | 0-3 (SSL pivots only) |
 
 **How the count-then-search optimization works:** Before each dork, Shodaddy calls `api.count(query)` (free) to check if there are any results. If the count is 0, it skips `api.search()` entirely and saves a credit. This means you only pay for dorks that actually find something.
 
-**Budget cap:** Use `--budget N` to set a hard limit on credits spent on dork searches. SSL pivot and domain enumeration credits are separate and not capped by `--budget`.
+**Budget cap:** Use `--budget N` to set a hard limit on credits spent on dork searches. SSL pivot credits are separate and not capped by `--budget`.
 
 ### Plan Requirements
 
 | Feature | Free Plan | Membership Plan |
 |---------|-----------|-----------------|
 | Host lookups (`api.host`) | Yes | Yes |
-| Subdomain enumeration (`-d`) | No (needs credits) | Yes |
+| Subdomain enumeration | Yes | Yes |
 | Hostname resolution | Yes (system DNS) | Yes (system DNS) |
 | SSL pivots (`api.search`) | No (needs credits) | Yes |
 | Dork searches (`api.search`) | No (needs credits) | Yes |
 
-A free Shodan API key works for host lookups and hostname resolution. Subdomain enumeration (`-d`), SSL pivots, and dork searches require query credits, which come with a Shodan membership plan.
+A free Shodan API key works for host lookups, subdomain enumeration, and hostname resolution (use `--quick`). SSL pivots and dork searches require query credits, which come with a Shodan membership plan.
 
 ## Output Formats
 
